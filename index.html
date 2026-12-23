@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>꿀템창고 상품 바로가기</title>
+<meta name="description" content="꿀템창고 쇼츠에서 소개한 상품을 한 번에! 번호나 상품명을 찾아 터치 한 번으로 구매 페이지로 바로 이동하세요.">
+<meta name="theme-color" content="#FFD43B">
+<meta property="og:title" content="꿀템창고 상품 바로가기">
+<meta property="og:description" content="꿀템창고 쇼츠에서 소개한 상품 모음 — 터치 한 번으로 바로 구매 페이지로 이동!">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111111'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle'%3E%F0%9F%8D%AF%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --yellow: #FFD43B;
+    --yellow-deep: #F5B700;
+    --ink: #111111;
+    --muted: #6b6458;
+    --bg: #FFFBF0;
+    --line: #F0E4C2;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 0 14px 40px; }
+  header.hero {
+    padding: 26px 4px 16px;
+    text-align: center;
+  }
+  .logo {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 58px; height: 58px; border-radius: 18px;
+    background: var(--ink); color: var(--yellow);
+    font-size: 30px; line-height: 1;
+    box-shadow: 0 6px 0 rgba(17,17,17,.12);
+  }
+  header.hero h1 {
+    margin: 12px 0 6px; font-size: 27px; letter-spacing: -0.5px; font-weight: 900;
+  }
+  header.hero h1 em { font-style: normal; background: linear-gradient(transparent 58%, var(--yellow) 58%); padding: 0 4px; }
+  .tagline { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+  .tagline b { color: var(--ink); }
+  .searchbar {
+    position: sticky; top: 0; z-index: 10;
+    padding: 10px 0 8px;
+    background: linear-gradient(var(--bg) 82%, rgba(255,251,240,0));
+  }
+  .searchbox {
+    display: flex; align-items: center;
+    background: #fff; border: 2px solid var(--ink); border-radius: 14px;
+    padding: 0 10px 0 14px; height: 48px;
+    box-shadow: 0 4px 0 rgba(17,17,17,.10);
+  }
+  .searchbox .icon { font-size: 16px; margin-right: 8px; }
+  .searchbox input {
+    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+    font-size: 16px; font-weight: 600; color: var(--ink);
+    font-family: inherit;
+  }
+  .searchbox input::placeholder { color: #a39b8b; font-weight: 500; }
+  .searchbox button {
+    border: 0; background: #f1ead8; color: #5a5347; width: 30px; height: 30px;
+    border-radius: 50%; font-size: 14px; cursor: pointer;
+  }
+  .count { font-size: 12.5px; color: var(--muted); padding: 2px 4px 10px; font-weight: 600; }
+  .count b { color: var(--ink); }
+  main { display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    display: flex; gap: 12px;
+    background: #fff; border: 1.5px solid var(--line); border-radius: 18px;
+    padding: 10px; box-shadow: 0 3px 0 rgba(17,17,17,.05);
+  }
+  .card.hide { display: none; }
+  .thumb {
+    position: relative; flex: 0 0 112px; width: 112px; aspect-ratio: 9 / 16;
+    border-radius: 12px; overflow: hidden; background: #222; display: block;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .badge {
+    position: absolute; left: 6px; top: 6px;
+    background: var(--yellow); color: var(--ink);
+    font-weight: 900; font-size: 13px; line-height: 1;
+    padding: 5px 7px; border-radius: 8px;
+    border: 1.5px solid var(--ink);
+    box-shadow: 0 2px 0 rgba(0,0,0,.25);
+  }
+  .info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .brand { font-size: 11.5px; font-weight: 800; color: var(--muted); letter-spacing: 0.2px; }
+  .info h2 { margin: 2px 0 5px; font-size: 16px; line-height: 1.28; font-weight: 900; letter-spacing: -0.2px; }
+  .price { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .price strong { font-size: 18px; font-weight: 900; letter-spacing: -0.3px; }
+  .ship { font-size: 11.5px; font-weight: 800; padding: 3px 7px; border-radius: 999px; }
+  .ship.free { background: #EAF7E4; color: #1E7A36; }
+  .ship.paid { background: #F3EEE2; color: #6b6458; }
+  .desc { margin: 5px 0 9px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    margin-top: auto; width: 100%; min-height: 46px; padding: 11px 10px;
+    background: var(--yellow); color: var(--ink);
+    border: 2px solid var(--ink); border-radius: 12px;
+    font-size: 15px; font-weight: 900; letter-spacing: -0.2px;
+    text-decoration: none; box-shadow: 0 3px 0 var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .yt {
+    margin-top: 8px; font-size: 11.5px; color: var(--muted);
+    text-decoration: underline; text-underline-offset: 2px; font-weight: 600;
+    align-self: flex-start;
+  }
+  .empty {
+    display: none; text-align: center; padding: 44px 10px; color: var(--muted);
+    font-size: 14px; line-height: 1.7; font-weight: 600;
+  }
+  .empty.show { display: block; }
+  footer { margin-top: 26px; padding: 16px 6px 0; border-top: 1.5px dashed var(--line); font-size: 11.5px; color: #8a8170; line-height: 1.65; text-align: center; }
+  footer p { margin: 4px 0; }
+  @media (max-width: 360px) {
+    .thumb { flex-basis: 96px; width: 96px; }
+    .info h2 { font-size: 15px; }
+    .price strong { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="logo" aria-hidden="true">🍯</div>
+    <h1>꿀템<em>창고</em></h1>
+    <p class="tagline">쇼츠에서 소개한 상품 모음<br>번호를 찾아 누르면 <b>구매 페이지로 바로 이동</b>해요!</p>
+  </header>
+
+  <div class="searchbar">
+    <div class="searchbox">
+      <span class="icon" aria-hidden="true">🔍</span>
+      <input id="q" type="search" placeholder="상품명 또는 번호 검색 (예: 가디건, 1)" autocomplete="off" enterkeyhint="search" aria-label="상품명 또는 번호로 검색">
+      <button id="clear" type="button" aria-label="검색어 지우기" hidden>✕</button>
+    </div>
+  </div>
+  <div class="count" id="count" aria-live="polite">전체 <b>21</b>개 상품</div>
+
+  <main id="list">
+      <article class="card" data-idx="1" data-key="1 #1 버터옐로우 니트가디건 루벨릭스 보송보송 브이넥 니트 카디건 · 리본 포인트 · 옐로우·크림·핑크 / s·m·l 47,000원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/ruvelix/products/13807682423" target="_blank" rel="noopener" aria-label="#1 버터옐로우 니트가디건 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/pzTE0sWDUAM/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/pzTE0sWDUAM/hqdefault.jpg'" alt="#1 버터옐로우 니트가디건">
+          <span class="badge">#1</span>
+        </a>
+        <div class="info">
+          <div class="brand">루벨릭스</div>
+          <h2>버터옐로우 니트가디건</h2>
+          <div class="price"><strong>47,000원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">보송보송 브이넥 니트 카디건 · 리본 포인트 · 옐로우·크림·핑크 / S·M·L</p>
+          <a class="btn" href="https://smartstore.naver.com/ruvelix/products/13807682423" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/pzTE0sWDUAM" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="2" data-key="2 #2 여성 더플코트 떡볶이 코트 젤드록스 후드 + 우드 토글 버튼 · 도톰한 모직 · 베이지·네이비·핑크 / s·m·l 44,000원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/zeldrox/products/13931013603" target="_blank" rel="noopener" aria-label="#2 여성 더플코트 떡볶이 코트 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/dW2vD_PYSHI/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/dW2vD_PYSHI/hqdefault.jpg'" alt="#2 여성 더플코트 떡볶이 코트">
+          <span class="badge">#2</span>
+        </a>
+        <div class="info">
+          <div class="brand">젤드록스</div>
+          <h2>여성 더플코트 떡볶이 코트</h2>
+          <div class="price"><strong>44,000원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">후드 + 우드 토글 버튼 · 도톰한 모직 · 베이지·네이비·핑크 / S·M·L</p>
+          <a class="btn" href="https://smartstore.naver.com/zeldrox/products/13931013603" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/dW2vD_PYSHI" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="3" data-key="3 #3 남성 기모 삼합일 바람막이 글렌픽스 탈부착 기모 내피 · 방수·방풍 · 블랙·아이보리·아미 그린 / m~3xl 36,800원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/glenfix/products/13955350837" target="_blank" rel="noopener" aria-label="#3 남성 기모 삼합일 바람막이 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/SU4uyVQYlr8/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/SU4uyVQYlr8/hqdefault.jpg'" alt="#3 남성 기모 삼합일 바람막이">
+          <span class="badge">#3</span>
+        </a>
+        <div class="info">
+          <div class="brand">글렌픽스</div>
+          <h2>남성 기모 삼합일 바람막이</h2>
+          <div class="price"><strong>36,800원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">탈부착 기모 내피 · 방수·방풍 · 블랙·아이보리·아미 그린 / M~3XL</p>
+          <a class="btn" href="https://smartstore.naver.com/glenfix/products/13955350837" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/SU4uyVQYlr8" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="4" data-key="4 #4 여성 뽀글이퍼 하프자켓 유비즈 도톰한 에코 뽀글이퍼 · 루즈핏 오버핏 · 2컬러 / s·m·l 74,600원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/_youbiz/products/13931988010" target="_blank" rel="noopener" aria-label="#4 여성 뽀글이퍼 하프자켓 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/QBrjXL9m744/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/QBrjXL9m744/hqdefault.jpg'" alt="#4 여성 뽀글이퍼 하프자켓">
+          <span class="badge">#4</span>
+        </a>
+        <div class="info">
+          <div class="brand">유비즈</div>
+          <h2>여성 뽀글이퍼 하프자켓</h2>
+          <div class="price"><strong>74,600원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">도톰한 에코 뽀글이퍼 · 루즈핏 오버핏 · 2컬러 / S·M·L</p>
+          <a class="btn" href="https://smartstore.naver.com/_youbiz/products/13931988010" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/QBrjXL9m744" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="5" data-key="5 #5 키작남 남성 반코트 젤드록스 키 커 보이는 기장감 · 베이지·블랙 / m~4xl 빅사이즈 50,200원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/zeldrox/products/13928911857" target="_blank" rel="noopener" aria-label="#5 키작남 남성 반코트 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/zgAroZXbPi4/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/zgAroZXbPi4/hqdefault.jpg'" alt="#5 키작남 남성 반코트">
+          <span class="badge">#5</span>
+        </a>
+        <div class="info">
+          <div class="brand">젤드록스</div>
+          <h2>키작남 남성 반코트</h2>
+          <div class="price"><strong>50,200원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">키 커 보이는 기장감 · 베이지·블랙 / M~4XL 빅사이즈</p>
+          <a class="btn" href="https://smartstore.naver.com/zeldrox/products/13928911857" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/zgAroZXbPi4" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="6" data-key="6 #6 여성 니트 오버핏 하이 가디건 젤드록스 하이 넥라인 더블 버튼 · 벨트로 허리 라인 · 화이트·블랙·카키 / s~2xl 26,200원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/zeldrox/products/13928903263" target="_blank" rel="noopener" aria-label="#6 여성 니트 오버핏 하이 가디건 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/xnPO71FBlfk/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/xnPO71FBlfk/hqdefault.jpg'" alt="#6 여성 니트 오버핏 하이 가디건">
+          <span class="badge">#6</span>
+        </a>
+        <div class="info">
+          <div class="brand">젤드록스</div>
+          <h2>여성 니트 오버핏 하이 가디건</h2>
+          <div class="price"><strong>26,200원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">하이 넥라인 더블 버튼 · 벨트로 허리 라인 · 화이트·블랙·카키 / S~2XL</p>
+          <a class="btn" href="https://smartstore.naver.com/zeldrox/products/13928903263" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/xnPO71FBlfk" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="7" data-key="7 #7 전자 야광 점수판 (축구·탁구 심판) 스타트픽 형광 숫자 점수판 · 선수 교체 out·in · 접이식 · 10가지 옵션 17,600원부터 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/startpick/products/13903042810" target="_blank" rel="noopener" aria-label="#7 전자 야광 점수판 (축구·탁구 심판) 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/e8WkjS1MmRM/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/e8WkjS1MmRM/hqdefault.jpg'" alt="#7 전자 야광 점수판 (축구·탁구 심판)">
+          <span class="badge">#7</span>
+        </a>
+        <div class="info">
+          <div class="brand">스타트픽</div>
+          <h2>전자 야광 점수판 (축구·탁구 심판)</h2>
+          <div class="price"><strong>17,600원부터</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">형광 숫자 점수판 · 선수 교체 OUT·IN · 접이식 · 10가지 옵션</p>
+          <a class="btn" href="https://smartstore.naver.com/startpick/products/13903042810" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/e8WkjS1MmRM" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="8" data-key="8 #8 접이식 키보드트레이 책상 확장 모던픽 무타공 클램프 설치 · 3단 각도 조절 · 접이식 · 4컬러 / 40·50·60cm 25,400원부터 무료배송">
+        <a class="thumb" href="https://www.11st.co.kr/products/9751846847" target="_blank" rel="noopener" aria-label="#8 접이식 키보드트레이 책상 확장 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/mJmk_0Kvg7g/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/mJmk_0Kvg7g/hqdefault.jpg'" alt="#8 접이식 키보드트레이 책상 확장">
+          <span class="badge">#8</span>
+        </a>
+        <div class="info">
+          <div class="brand">모던픽</div>
+          <h2>접이식 키보드트레이 책상 확장</h2>
+          <div class="price"><strong>25,400원부터</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">무타공 클램프 설치 · 3단 각도 조절 · 접이식 · 4컬러 / 40·50·60cm</p>
+          <a class="btn" href="https://www.11st.co.kr/products/9751846847" target="_blank" rel="noopener">11번가 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/mJmk_0Kvg7g" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="9" data-key="9 #9 프랑스 앤틱 장스탠드 유유마켓 서재·침실 조명 · 리모콘으로 밝기·색 변경 131,800원 배송비 25,000원">
+        <a class="thumb" href="https://smartstore.naver.com/youyoumarket/products/12477735205" target="_blank" rel="noopener" aria-label="#9 프랑스 앤틱 장스탠드 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/yY6SJXwoJ_c/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/yY6SJXwoJ_c/hqdefault.jpg'" alt="#9 프랑스 앤틱 장스탠드">
+          <span class="badge">#9</span>
+        </a>
+        <div class="info">
+          <div class="brand">유유마켓</div>
+          <h2>프랑스 앤틱 장스탠드</h2>
+          <div class="price"><strong>131,800원</strong><span class="ship paid">배송비 25,000원</span></div>
+          <p class="desc">서재·침실 조명 · 리모콘으로 밝기·색 변경</p>
+          <a class="btn" href="https://smartstore.naver.com/youyoumarket/products/12477735205" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/yY6SJXwoJ_c" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="10" data-key="10 #10 비접촉 절연 내전압 시험기 유유마켓 비접촉 절연·내전압 시험기 · 5kv 20ma 모델 204,400원 배송비 40,000원">
+        <a class="thumb" href="https://smartstore.naver.com/youyoumarket/products/12552946021" target="_blank" rel="noopener" aria-label="#10 비접촉 절연 내전압 시험기 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/Z6dH8Tf8-os/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/Z6dH8Tf8-os/hqdefault.jpg'" alt="#10 비접촉 절연 내전압 시험기">
+          <span class="badge">#10</span>
+        </a>
+        <div class="info">
+          <div class="brand">유유마켓</div>
+          <h2>비접촉 절연 내전압 시험기</h2>
+          <div class="price"><strong>204,400원</strong><span class="ship paid">배송비 40,000원</span></div>
+          <p class="desc">비접촉 절연·내전압 시험기 · 5kV 20mA 모델</p>
+          <a class="btn" href="https://smartstore.naver.com/youyoumarket/products/12552946021" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/Z6dH8Tf8-os" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="11" data-key="11 #11 atv 바이크커버 젤드록스 사륜 오토바이·atv 방수 덮개 · 전천후 보관용 22,000원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/zeldrox/products/13873337539" target="_blank" rel="noopener" aria-label="#11 ATV 바이크커버 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/17qDC9X7ncI/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/17qDC9X7ncI/hqdefault.jpg'" alt="#11 ATV 바이크커버">
+          <span class="badge">#11</span>
+        </a>
+        <div class="info">
+          <div class="brand">젤드록스</div>
+          <h2>ATV 바이크커버</h2>
+          <div class="price"><strong>22,000원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">사륜 오토바이·ATV 방수 덮개 · 전천후 보관용</p>
+          <a class="btn" href="https://smartstore.naver.com/zeldrox/products/13873337539" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/17qDC9X7ncI" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="12" data-key="12 #12 62cm 초대형 찜솥 뚜껑 루벨릭스 두꺼운 스테인레스 62cm · 원형 냄비 덮개 28,100원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/ruvelix/products/13743928418" target="_blank" rel="noopener" aria-label="#12 62cm 초대형 찜솥 뚜껑 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/WKbRpNcekvE/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/WKbRpNcekvE/hqdefault.jpg'" alt="#12 62cm 초대형 찜솥 뚜껑">
+          <span class="badge">#12</span>
+        </a>
+        <div class="info">
+          <div class="brand">루벨릭스</div>
+          <h2>62cm 초대형 찜솥 뚜껑</h2>
+          <div class="price"><strong>28,100원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">두꺼운 스테인레스 62cm · 원형 냄비 덮개</p>
+          <a class="btn" href="https://smartstore.naver.com/ruvelix/products/13743928418" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/WKbRpNcekvE" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="13" data-key="13 #13 경량패딩 남성 방한자켓 젤드록스 오리털 충전재 · 스탠드칼라 · 가볍고 따뜻한 겨울 점퍼 34,200원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/zeldrox/products/13844878411" target="_blank" rel="noopener" aria-label="#13 경량패딩 남성 방한자켓 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/8_THeDA6GBM/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/8_THeDA6GBM/hqdefault.jpg'" alt="#13 경량패딩 남성 방한자켓">
+          <span class="badge">#13</span>
+        </a>
+        <div class="info">
+          <div class="brand">젤드록스</div>
+          <h2>경량패딩 남성 방한자켓</h2>
+          <div class="price"><strong>34,200원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">오리털 충전재 · 스탠드칼라 · 가볍고 따뜻한 겨울 점퍼</p>
+          <a class="btn" href="https://smartstore.naver.com/zeldrox/products/13844878411" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/8_THeDA6GBM" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="14" data-key="14 #14 무스탕 가죽자켓 젤드록스 털카라 · 스웨이드 가죽 · 기모 안감 남성 겨울점퍼 57,200원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/zeldrox/products/13840377606" target="_blank" rel="noopener" aria-label="#14 무스탕 가죽자켓 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/HqEthl6YSI8/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/HqEthl6YSI8/hqdefault.jpg'" alt="#14 무스탕 가죽자켓">
+          <span class="badge">#14</span>
+        </a>
+        <div class="info">
+          <div class="brand">젤드록스</div>
+          <h2>무스탕 가죽자켓</h2>
+          <div class="price"><strong>57,200원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">털카라 · 스웨이드 가죽 · 기모 안감 남성 겨울점퍼</p>
+          <a class="btn" href="https://smartstore.naver.com/zeldrox/products/13840377606" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/HqEthl6YSI8" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="15" data-key="15 #15 겨울 기모청바지 젤드록스 안쪽 기모 · 일자핏 남성 방한 데님 팬츠 30,000원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/zeldrox/products/13842909159" target="_blank" rel="noopener" aria-label="#15 겨울 기모청바지 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/dHqb_fpuj4o/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/dHqb_fpuj4o/hqdefault.jpg'" alt="#15 겨울 기모청바지">
+          <span class="badge">#15</span>
+        </a>
+        <div class="info">
+          <div class="brand">젤드록스</div>
+          <h2>겨울 기모청바지</h2>
+          <div class="price"><strong>30,000원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">안쪽 기모 · 일자핏 남성 방한 데님 팬츠</p>
+          <a class="btn" href="https://smartstore.naver.com/zeldrox/products/13842909159" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/dHqb_fpuj4o" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="16" data-key="16 #16 소프트쉘 기모 바람막이 젤드록스 방풍·방수 · 후드 · 안감 기모 · 남성 방한 작업복 자켓 26,600원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/zeldrox/products/13838328250" target="_blank" rel="noopener" aria-label="#16 소프트쉘 기모 바람막이 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/gvXoFsjPliI/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/gvXoFsjPliI/hqdefault.jpg'" alt="#16 소프트쉘 기모 바람막이">
+          <span class="badge">#16</span>
+        </a>
+        <div class="info">
+          <div class="brand">젤드록스</div>
+          <h2>소프트쉘 기모 바람막이</h2>
+          <div class="price"><strong>26,600원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">방풍·방수 · 후드 · 안감 기모 · 남성 방한 작업복 자켓</p>
+          <a class="btn" href="https://smartstore.naver.com/zeldrox/products/13838328250" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/gvXoFsjPliI" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="17" data-key="17 #17 남성 기모니트 젤드록스 라운드넥 · 안감 기모 겨울 스웨터 방한 맨투맨 36,500원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/zeldrox/products/13840346932" target="_blank" rel="noopener" aria-label="#17 남성 기모니트 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/40yd6ePIP_w/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/40yd6ePIP_w/hqdefault.jpg'" alt="#17 남성 기모니트">
+          <span class="badge">#17</span>
+        </a>
+        <div class="info">
+          <div class="brand">젤드록스</div>
+          <h2>남성 기모니트</h2>
+          <div class="price"><strong>36,500원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">라운드넥 · 안감 기모 겨울 스웨터 방한 맨투맨</p>
+          <a class="btn" href="https://smartstore.naver.com/zeldrox/products/13840346932" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/40yd6ePIP_w" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="18" data-key="18 #18 겨울 코듀로이 기모바지 젤드록스 순면 코듀로이 · 안감 기모 · 중년 남성 겨울바지 27,400원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/zeldrox/products/13898808281" target="_blank" rel="noopener" aria-label="#18 겨울 코듀로이 기모바지 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/11QzDFIJk4k/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/11QzDFIJk4k/hqdefault.jpg'" alt="#18 겨울 코듀로이 기모바지">
+          <span class="badge">#18</span>
+        </a>
+        <div class="info">
+          <div class="brand">젤드록스</div>
+          <h2>겨울 코듀로이 기모바지</h2>
+          <div class="price"><strong>27,400원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">순면 코듀로이 · 안감 기모 · 중년 남성 겨울바지</p>
+          <a class="btn" href="https://smartstore.naver.com/zeldrox/products/13898808281" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/11QzDFIJk4k" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="19" data-key="19 #19 현관 철제 신발장 젤드록스 폭 80cm · 깊이 30~35cm · 3단·4단 오픈형 철제 수납장 60,900원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/zeldrox/products/13864357413" target="_blank" rel="noopener" aria-label="#19 현관 철제 신발장 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/ncaH9XhQ8c0/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/ncaH9XhQ8c0/hqdefault.jpg'" alt="#19 현관 철제 신발장">
+          <span class="badge">#19</span>
+        </a>
+        <div class="info">
+          <div class="brand">젤드록스</div>
+          <h2>현관 철제 신발장</h2>
+          <div class="price"><strong>60,900원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">폭 80cm · 깊이 30~35cm · 3단·4단 오픈형 철제 수납장</p>
+          <a class="btn" href="https://smartstore.naver.com/zeldrox/products/13864357413" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/ncaH9XhQ8c0" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="20" data-key="20 #20 겨울 작업복 상하의 세트 젤드록스 기모 소프트쉘 상의+하의 세트 · 방풍 자켓 26,600원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/zeldrox/products/13838328250" target="_blank" rel="noopener" aria-label="#20 겨울 작업복 상하의 세트 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/hcVZQPSAkrI/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/hcVZQPSAkrI/hqdefault.jpg'" alt="#20 겨울 작업복 상하의 세트">
+          <span class="badge">#20</span>
+        </a>
+        <div class="info">
+          <div class="brand">젤드록스</div>
+          <h2>겨울 작업복 상하의 세트</h2>
+          <div class="price"><strong>26,600원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">기모 소프트쉘 상의+하의 세트 · 방풍 자켓</p>
+          <a class="btn" href="https://smartstore.naver.com/zeldrox/products/13838328250" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/hcVZQPSAkrI" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+      <article class="card" data-idx="21" data-key="21 #21 줌바바지 유비즈 방송댄스·줌바 트레이닝 팬츠 · 10가지 색상 · m~2xl 17,100원 무료배송">
+        <a class="thumb" href="https://smartstore.naver.com/_youbiz/products/13663685477" target="_blank" rel="noopener" aria-label="#21 줌바바지 상품 보기">
+          <img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/n0Uzn_XejD4/oardefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/n0Uzn_XejD4/hqdefault.jpg'" alt="#21 줌바바지">
+          <span class="badge">#21</span>
+        </a>
+        <div class="info">
+          <div class="brand">유비즈</div>
+          <h2>줌바바지</h2>
+          <div class="price"><strong>17,100원</strong><span class="ship free">무료배송</span></div>
+          <p class="desc">방송댄스·줌바 트레이닝 팬츠 · 10가지 색상 · M~2XL</p>
+          <a class="btn" href="https://smartstore.naver.com/_youbiz/products/13663685477" target="_blank" rel="noopener">스마트스토어 바로가기 <span aria-hidden="true">→</span></a>
+          <a class="yt" href="https://www.youtube.com/shorts/n0Uzn_XejD4" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 쇼츠 영상 보기</a>
+        </div>
+      </article>
+    <div class="empty" id="empty">검색 결과가 없어요.<br>번호(예: 1)나 상품명으로 다시 찾아보세요.</div>
+  </main>
+
+  <footer>
+    <p>가격 · 배송 정보는 쇼츠 제작 당시 기준이며, 최신 정보는 상품 페이지에서 확인해 주세요.</p>
+    <p>버튼을 누르면 스마트스토어 · 11번가 상품 페이지가 새 창에서 열립니다.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var q = document.getElementById('q');
+  var clearBtn = document.getElementById('clear');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var countEl = document.getElementById('count');
+  var emptyEl = document.getElementById('empty');
+  var total = cards.length;
+
+  function apply() {
+    var raw = q.value.trim().toLowerCase();
+    clearBtn.hidden = raw.length === 0;
+    var digits = raw.replace(/^#/, '');
+    var onlyNum = /^[0-9]+$/.test(digits);
+    var tokens = raw.split(/\s+/).filter(Boolean);
+    var shown = 0;
+    cards.forEach(function (card) {
+      var idx = card.getAttribute('data-idx');
+      var key = card.getAttribute('data-key');
+      var hit;
+      if (onlyNum) {
+        hit = idx === digits;
+      } else if (!tokens.length) {
+        hit = true;
+      } else {
+        hit = tokens.every(function (t) { return key.indexOf(t) !== -1; });
+      }
+      card.classList.toggle('hide', !hit);
+      if (hit) shown++;
+    });
+    if (!raw.length) {
+      countEl.innerHTML = '전체 <b>' + total + '</b>개 상품';
+    } else {
+      countEl.innerHTML = '검색 결과 <b>' + shown + '</b>개';
+    }
+    emptyEl.classList.toggle('show', shown === 0);
+  }
+
+  q.addEventListener('input', apply);
+  clearBtn.addEventListener('click', function () { q.value = ''; apply(); q.focus(); });
+  document.getElementById('list').addEventListener('submit', function (e) { e.preventDefault(); });
+})();
+</script>
+</body>
+</html>
