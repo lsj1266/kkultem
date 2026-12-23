@@ -11,7 +11,7 @@
 `index.html`의 `<main id="list">` 맨 위에 새 `<article class="card">`를 추가합니다.
 
 1. `data-idx`와 `data-key`의 번호를 기존 항목과 겹치지 않게 바꿉니다(아래에서부터 1씩 밀기).
-2. 썸네일은 `https://i.ytimg.com/vi/{영상ID}/oardefault.jpg`
+2. 썸네일은 `https://i.ytimg.com/vi/{영상ID}/oar1.jpg`
 3. 버튼 링크는 판매처 상품 URL, `쇼츠 영상 보기` 링크는 `https://www.youtube.com/shorts/{영상ID}`
 4. 수정 후 `main` 브랜치에 커밋·푸시하면 1~2분 안에 반영됩니다.
 
